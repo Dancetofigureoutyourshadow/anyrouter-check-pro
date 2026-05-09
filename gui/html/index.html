@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyRouter Check-Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <nav class="sidebar">
+        <div class="logo">✦</div>
+        <button class="nav-btn active" data-page="account" title="账号管理">
+            👤
+        </button>
+        <button class="nav-btn" data-page="checkin" title="签到执行">
+            ▶
+        </button>
+        <button class="nav-btn" data-page="history" title="签到历史">
+            📋
+        </button>
+        <button class="nav-btn" data-page="balance" title="余额数据">
+            💰
+        </button>
+        <div class="version">v0.1.0</div>
+    </nav>
+
+    <!-- 右侧内容区 -->
+    <main class="content">
+        <!-- 账号管理页面 -->
+        <section id="account" class="page active">
+            <h1>账号管理</h1>
+            <div class="card">
+                <div class="card-header">
+                    <button id="btn-add-account" class="btn primary">+ 添加账号</button>
+                    <button id="btn-edit-account" class="btn">编辑</button>
+                    <button id="btn-delete-account" class="btn danger">删除</button>
+                    <button id="btn-toggle-account" class="btn">启用/禁用</button>
+                </div>
+                <table class="data-table" id="account-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>Provider</th>
+                            <th>API User</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 签到执行页面 -->
+        <section id="checkin" class="page">
+            <h1>签到执行</h1>
+            <div class="card">
+                <div class="card-header">
+                    <button id="btn-checkin-all" class="btn primary">签到全部已启用账号</button>
+                    <button id="btn-checkin-selected" class="btn">签到选中账号</button>
+                    <button id="btn-clear-log" class="btn">清空日志</button>
+                </div>
+                <div id="account-checkboxes" class="checkbox-group"></div>
+            </div>
+            <div class="card log-card">
+                <h3>执行日志</h3>
+                <pre id="checkin-log" class="log-area">签到日志将在此实时显示...</pre>
+            </div>
+        </section>
+
+        <!-- 签到历史页面 -->
+        <section id="history" class="page">
+            <h1>签到历史</h1>
+            <div class="card">
+                <div class="card-header">
+                    <label>筛选账号:</label>
+                    <select id="history-account-filter">
+                        <option value="null">全部账号</option>
+                    </select>
+                    <button id="btn-refresh-history" class="btn">刷新</button>
+                </div>
+                <table class="data-table" id="history-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>账号</th>
+                            <th>状态</th>
+                            <th>签到前余额</th>
+                            <th>签到后余额</th>
+                            <th>签到前消耗</th>
+                            <th>签到后消耗</th>
+                            <th>消息</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 余额数据页面 -->
+        <section id="balance" class="page">
+            <h1>余额数据</h1>
+            <div class="card">
+                <h3>各账号最新余额快照</h3>
+                <table class="data-table" id="latest-balance-table">
+                    <thead>
+                        <tr>
+                            <th>账号</th>
+                            <th>Provider</th>
+                            <th>当前余额</th>
+                            <th>累计消耗</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <label>历史记录筛选:</label>
+                    <select id="balance-account-filter">
+                        <option value="null">全部账号</option>
+                    </select>
+                    <button id="btn-refresh-balance" class="btn">刷新</button>
+                </div>
+                <table class="data-table" id="balance-history-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>账号</th>
+                            <th>余额</th>
+                            <th>累计消耗</th>
+                            <th>总额度</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- 环境检测弹窗 -->
+    <div id="env-modal" class="modal hidden">
+        <div class="modal-content" style="width: 520px;">
+            <h2>环境检测</h2>
+            <div id="env-status" style="margin-bottom: 16px; font-size: 14px; color: #c8d6e5;">
+                正在检测 Playwright Chromium 环境...
+            </div>
+            <pre id="env-log" class="log-area" style="min-height: 120px; max-height: 240px; display: none;"></pre>
+            <div class="modal-footer" style="margin-top: 16px;">
+                <button id="btn-env-install" class="btn primary" style="display: none;">下载安装</button>
+                <button id="btn-env-skip" class="btn" style="display: none;">跳过（签到时将失败）</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：添加/编辑账号 -->
+    <div id="account-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title">添加账号</h2>
+            <input type="hidden" id="account-id">
+            <div class="form-group">
+                <label>账号名称</label>
+                <input type="text" id="account-name" placeholder="给账号起个名字">
+            </div>
+            <div class="form-group">
+                <label>Provider</label>
+                <select id="account-provider">
+                    <option value="anyrouter">anyrouter</option>
+<!--                    <option value="agentrouter">agentrouter</option>-->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>API User</label>
+                <input type="text" id="account-api-user" placeholder="new-api-user 的值">
+            </div>
+            <div class="form-group">
+                <label>Cookies</label>
+                <textarea id="account-cookies" rows="4" placeholder="粘贴 Cookies（支持 key=val; 格式或 JSON）"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-modal-cancel" class="btn">取消</button>
+                <button id="btn-modal-confirm" class="btn primary">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

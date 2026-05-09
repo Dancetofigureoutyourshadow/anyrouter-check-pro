@@ -1,0 +1,19 @@
+[project]
+name = "anyrouter-check-pro"
+version = "0.1.0"
+description = "AnyRouter 桌面可视化自动签到工具"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx[http2]>=0.24.0",
+    "playwright>=1.40.0",
+    "python-dotenv>=1.0.0",
+    "pywebview>=4.0.0",
+]
+
+[tool.ruff]
+line-length = 120
+fix = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
