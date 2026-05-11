@@ -149,22 +149,44 @@ class Database:
         )
         conn.commit()
 
-    def get_checkin_logs(self, account_id: int | None = None, limit: int = 200) -> list[dict[str, Any]]:
-        """查询签到历史日志
+    def get_checkin_logs(
+        self,
+        account_id: int | None = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> list[dict[str, Any]]:
+        """分页查询签到历史日志
 
         Args:
             account_id: 筛选指定账号，None 表示全部
-            limit: 返回条数上限
+            page: 页码（从 1 开始）
+            page_size: 每页条数
         """
         conn = self._connect()
+        offset = (page - 1) * page_size
         if account_id is not None:
             rows = conn.execute(
-                'SELECT * FROM checkin_logs WHERE account_id=? ORDER BY id DESC LIMIT ?',
-                (account_id, limit),
+                'SELECT * FROM checkin_logs WHERE account_id=? ORDER BY id DESC LIMIT ? OFFSET ?',
+                (account_id, page_size, offset),
             ).fetchall()
         else:
-            rows = conn.execute('SELECT * FROM checkin_logs ORDER BY id DESC LIMIT ?', (limit,)).fetchall()
+            rows = conn.execute(
+                'SELECT * FROM checkin_logs ORDER BY id DESC LIMIT ? OFFSET ?',
+                (page_size, offset),
+            ).fetchall()
         return [dict(r) for r in rows]
+
+    def count_checkin_logs(self, account_id: int | None = None) -> int:
+        """统计签到日志总数"""
+        conn = self._connect()
+        if account_id is not None:
+            row = conn.execute(
+                'SELECT COUNT(*) FROM checkin_logs WHERE account_id=?',
+                (account_id,),
+            ).fetchone()
+        else:
+            row = conn.execute('SELECT COUNT(*) FROM checkin_logs').fetchone()
+        return row[0] if row else 0
 
     # ─────────────────── 余额记录 ───────────────────
 

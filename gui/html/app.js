@@ -234,36 +234,82 @@ window.onCheckinDone = function(resultsJson) {
 
 // ─────────────────── 签到历史 ───────────────────
 
+let historyPage = 1;
+
+function getHistoryPageSize() {
+    return parseInt(document.getElementById('history-page-size').value, 10) || 10;
+}
+
 async function loadHistory() {
+    historyPage = 1;
     await populateAccountFilter('history-account-filter');
     await loadHistoryData();
 }
 
 async function loadHistoryData() {
     const filter = document.getElementById('history-account-filter').value;
-    const data = parseJson(await pywebview.api.get_checkin_logs(filter));
+    const pageSize = getHistoryPageSize();
+    const result = parseJson(await pywebview.api.get_checkin_logs(filter, String(historyPage), String(pageSize)));
+    const data = result.data || [];
+    const total = result.total || 0;
+    const page = result.page || 1;
+    const totalPages = Math.max(Math.ceil(total / pageSize), 1);
+
     const tbody = document.querySelector('#history-table tbody');
     tbody.innerHTML = '';
 
     if (data.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="empty-state">暂无签到记录</td></tr>';
-        return;
+    } else {
+        data.forEach(log => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${log.created_at || ''}</td>
+                <td>${escapeHtml(log.account_name || '')}</td>
+                <td><span class="${log.status === 'success' ? 'status-success' : 'status-failed'}">${statusText(log.status)}</span></td>
+                <td>${formatMoney(log.before_quota)}</td>
+                <td>${formatMoney(log.after_quota)}</td>
+                <td>${formatMoney(log.before_used)}</td>
+                <td>${formatMoney(log.after_used)}</td>
+                <td>${escapeHtml(log.message || '')}</td>
+            `;
+            tbody.appendChild(tr);
+        });
     }
 
-    data.forEach(log => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${log.created_at || ''}</td>
-            <td>${escapeHtml(log.account_name || '')}</td>
-            <td><span class="${log.status === 'success' ? 'status-success' : 'status-failed'}">${statusText(log.status)}</span></td>
-            <td>${formatMoney(log.before_quota)}</td>
-            <td>${formatMoney(log.after_quota)}</td>
-            <td>${formatMoney(log.before_used)}</td>
-            <td>${formatMoney(log.after_used)}</td>
-            <td>${escapeHtml(log.message || '')}</td>
-        `;
-        tbody.appendChild(tr);
-    });
+    // 渲染分页
+    const pagination = document.getElementById('history-pagination');
+    pagination.innerHTML = '';
+
+    const info = document.createElement('span');
+    info.className = 'pagination-info';
+    info.textContent = `共 ${total} 条，第 ${page}/${totalPages} 页`;
+    pagination.appendChild(info);
+
+    const controls = document.createElement('span');
+    controls.className = 'pagination-controls';
+
+    const btnFirst = createPageBtn('«', 1, page <= 1);
+    const btnPrev = createPageBtn('‹', page - 1, page <= 1);
+    const btnNext = createPageBtn('›', page + 1, page >= totalPages);
+    const btnLast = createPageBtn('»', totalPages, page >= totalPages);
+
+    [btnFirst, btnPrev, btnNext, btnLast].forEach(b => controls.appendChild(b));
+    pagination.appendChild(controls);
+}
+
+function createPageBtn(text, targetPage, disabled) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-page';
+    btn.textContent = text;
+    btn.disabled = disabled;
+    if (!disabled) {
+        btn.addEventListener('click', async () => {
+            historyPage = targetPage;
+            await loadHistoryData();
+        });
+    }
+    return btn;
 }
 
 // ─────────────────── 余额数据 ───────────────────
@@ -393,7 +439,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('btn-clear-log').addEventListener('click', clearLog);
 
     // 筛选器变化
-    document.getElementById('history-account-filter').addEventListener('change', loadHistoryData);
+    document.getElementById('history-account-filter').addEventListener('change', async () => {
+        historyPage = 1;
+        await loadHistoryData();
+    });
+    document.getElementById('history-page-size').addEventListener('change', async () => {
+        historyPage = 1;
+        await loadHistoryData();
+    });
     document.getElementById('balance-account-filter').addEventListener('change', loadBalanceHistory);
 
     // 刷新按钮
@@ -418,20 +471,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function checkEnvironment() {
     const result = parseJson(await pywebview.api.check_playwright());
 
-    // 系统 Edge 可用，短暂提示后关闭
+    // 系统浏览器可用，短暂提示后关闭
     if (result.edge && result.edge.found) {
-        document.getElementById('env-status').textContent =
-            `已检测到系统 Edge 浏览器，签到功能可用。\n路径: ${result.edge.path}`;
-        document.getElementById('env-modal').classList.remove('hidden');
-        setTimeout(closeEnvModal, 1500);
+//        document.getElementById('env-status').textContent =
+//            `已检测到系统 ${result.edge.browser} 浏览器，签到功能可用。\n路径: ${result.edge.path}`;
+//        document.getElementById('env-modal').classList.remove('hidden');
+//        setTimeout(closeEnvModal, 1500);
         return;
     }
 
-    // Edge 未找到但 Playwright Chromium 已安装，直接通过
+    // 浏览器未找到但 Playwright Chromium 已安装，直接通过
     if (result.installed) return;
 
     // 都不可用，提示下载
-    document.getElementById('env-status').textContent = '未检测到 Edge 浏览器，且 Playwright Chromium 未安装。签到功能需要下载浏览器内核（约 180MB）。';
+    document.getElementById('env-status').textContent = '未检测到 Edge 或 Chrome 浏览器，且 Playwright Chromium 未安装。签到功能需要下载浏览器内核（约 180MB）。';
     document.getElementById('btn-env-install').style.display = '';
     document.getElementById('btn-env-skip').style.display = '';
     document.getElementById('env-modal').classList.remove('hidden');

@@ -95,11 +95,22 @@ body {
     gap: 18px;
 }
 
+#history .content,
+.content:has(#history.active) {
+    overflow: hidden;
+}
+
+#history {
+    overflow: hidden;
+    min-height: 0;
+}
+
 .page {
     display: none;
     flex-direction: column;
     gap: 18px;
     flex: 1;
+    min-height: 0;
 }
 
 .page.active {
@@ -406,6 +417,67 @@ textarea {
     justify-content: flex-end;
     gap: 10px;
     margin-top: 24px;
+}
+
+/* === 签到历史卡片：固定筛选栏 + 滚动表格 === */
+#history {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.history-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.history-card .card-header {
+    flex-shrink: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #2e3a4a;
+    margin-bottom: 0;
+}
+
+#history-table-head {
+    flex-shrink: 0;
+}
+
+.table-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.history-card .pagination {
+    flex-shrink: 0;
+    padding-top: 10px;
+    border-top: 1px solid #2e3a4a;
+    margin-top: 0;
+}
+
+/* === 分页 === */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 4px;
+    font-size: 12px;
+    color: #6b7c93;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-page {
+    min-width: 36px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 6px;
 }
 
 /* === 空状态 === */

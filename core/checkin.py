@@ -5,6 +5,7 @@
 """
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -19,24 +20,50 @@ _USER_AGENT = (
     'Chrome/138.0.0.0 Safari/537.36'
 )
 
-_EDGE_PATH = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
+# 模块级缓存：启动时检测的浏览器路径，None 表示未检测到
+_browser_executable: str | None = None
 
-# 模块级缓存：启动时检测的 Edge 路径，None 表示未检测到
-_edge_executable: str | None = None
+_REGISTRY_KEYS = [
+    ('Edge', r'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe'),
+    ('Chrome', r'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe'),
+]
 
 
-def detect_edge() -> dict[str, Any]:
-    """检测系统 Edge 浏览器
+def _query_registry(reg_path: str) -> str | None:
+    """从注册表查询可执行文件路径"""
+    try:
+        result = subprocess.run(
+            ['reg', 'query', reg_path, '/ve'],
+            capture_output=True, text=True, timeout=5,
+        )
+        if result.returncode != 0:
+            return None
+        for line in result.stdout.splitlines():
+            line = line.strip()
+            if 'REG_SZ' in line:
+                # 格式: (默认)    REG_SZ    C:\...\xxx.exe
+                path = line.split('REG_SZ', 1)[1].strip()
+                if Path(path).exists():
+                    return path
+        return None
+    except Exception:
+        return None
+
+
+def detect_browser() -> dict[str, Any]:
+    """检测系统浏览器（优先 Edge，其次 Chrome）
 
     Returns:
-        {'found': bool, 'path': str | None}
+        {'found': bool, 'path': str | None, 'browser': str | None}
     """
-    global _edge_executable
-    if _EDGE_PATH.exists():
-        _edge_executable = str(_EDGE_PATH)
-        return {'found': True, 'path': _edge_executable}
-    _edge_executable = None
-    return {'found': False, 'path': None}
+    global _browser_executable
+    for name, reg_key in _REGISTRY_KEYS:
+        path = _query_registry(reg_key)
+        if path:
+            _browser_executable = path
+            return {'found': True, 'path': path, 'browser': name}
+    _browser_executable = None
+    return {'found': False, 'path': None, 'browser': None}
 
 
 # ─────────────────── Cookies 解析 ───────────────────
@@ -97,8 +124,8 @@ async def get_waf_cookies(
                     '--no-sandbox',
                 ],
             }
-            if _edge_executable:
-                launch_opts['executable_path'] = _edge_executable
+            if _browser_executable:
+                launch_opts['executable_path'] = _browser_executable
             else:
                 launch_opts['channel'] = 'msedge'
             browser = await p.chromium.launch(**launch_opts)

@@ -13,7 +13,7 @@ from typing import Any
 
 import webview
 
-from core.checkin import detect_edge, run_checkin_batch
+from core.checkin import detect_browser, run_checkin_batch
 from core.database import Database
 
 HTML_DIR = Path(__file__).resolve().parent / 'html'
@@ -38,7 +38,7 @@ class Api:
 
     def check_playwright(self) -> str:
         """检测浏览器环境：优先用系统 Edge，否则检测 Playwright Chromium"""
-        edge_info = detect_edge()
+        edge_info = detect_browser()
         if edge_info['found']:
             return json.dumps({'installed': True, 'edge': edge_info})
         result: dict[str, Any] = {'installed': False, 'edge': edge_info}
@@ -219,10 +219,19 @@ class Api:
 
     # ─────────── 签到历史 ───────────
 
-    def get_checkin_logs(self, account_id: str = 'null') -> str:
-        """获取签到日志"""
+    def get_checkin_logs(self, account_id: str = 'null', page: str = '1', page_size: str = '10') -> str:
+        """获取签到日志（分页）"""
         aid = None if account_id == 'null' else int(account_id)
-        return json.dumps(self.db.get_checkin_logs(account_id=aid), ensure_ascii=False)
+        p = max(int(page), 1)
+        ps = min(max(int(page_size), 1), 100)
+        data = self.db.get_checkin_logs(account_id=aid, page=p, page_size=ps)
+        total = self.db.count_checkin_logs(account_id=aid)
+        return json.dumps({
+            'data': data,
+            'total': total,
+            'page': p,
+            'page_size': ps,
+        }, ensure_ascii=False)
 
     # ─────────── 余额数据 ───────────
 

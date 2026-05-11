@@ -73,15 +73,24 @@
         <!-- 签到历史页面 -->
         <section id="history" class="page">
             <h1>签到历史</h1>
-            <div class="card">
+            <div class="card history-card">
                 <div class="card-header">
                     <label>筛选账号:</label>
                     <select id="history-account-filter">
                         <option value="null">全部账号</option>
                     </select>
+                    <label style="margin-left: 12px;">每页:</label>
+                    <select id="history-page-size">
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
                     <button id="btn-refresh-history" class="btn">刷新</button>
                 </div>
-                <table class="data-table" id="history-table">
+                <table class="data-table" id="history-table-head">
                     <thead>
                         <tr>
                             <th>时间</th>
@@ -94,8 +103,13 @@
                             <th>消息</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
                 </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="history-table">
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="history-pagination" class="pagination"></div>
             </div>
         </section>
 

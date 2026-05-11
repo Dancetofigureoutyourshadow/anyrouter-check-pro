@@ -4,7 +4,9 @@
       "Bash(playwright install *)",
       "mcp__serena__list_dir",
       "mcp__serena__find_file",
-      "Bash(.venv/Scripts/python -c ' *)"
+      "Bash(.venv/Scripts/python -c ' *)",
+      "Bash(reg query *)",
+      "Bash(python *)"
     ]
   }
 }
