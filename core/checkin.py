@@ -122,6 +122,7 @@ async def get_waf_cookies(
                     '--disable-blink-features=AutomationControlled',
                     '--disable-dev-shm-usage',
                     '--no-sandbox',
+                    '--ignore-certificate-errors',
                 ],
             }
             if _browser_executable:
@@ -325,6 +326,8 @@ async def check_in_account(
         after_used = after.get('used_quota') if after.get('success') else None
         if after.get('success'):
             log(f'签到后余额: ${after_quota}，已消耗: ${after_used}')
+
+        log('\n')
 
         return {
             'success': success,
