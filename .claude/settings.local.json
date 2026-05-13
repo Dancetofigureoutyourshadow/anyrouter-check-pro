@@ -6,7 +6,22 @@
       "mcp__serena__find_file",
       "Bash(.venv/Scripts/python -c ' *)",
       "Bash(reg query *)",
-      "Bash(python *)"
+      "Bash(python *)",
+      "mcp__serena__get_symbols_overview",
+      "Bash(.venv/Scripts/python -m ruff check core/checkin.py)",
+      "Bash(.venv/Scripts/python -c \"import ast; ast.parse\\(open\\('core/checkin.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK: syntax valid'\\)\")",
+      "Bash(.venv/Scripts/python -c \"from core import checkin; print\\('OK: imports resolve, exports:', [x for x in dir\\(checkin\\) if not x.startswith\\('_'\\)]\\)\")",
+      "Bash(.venv/Scripts/python -c \"import ast; ast.parse\\(open\\('core/checkin.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK: syntax'\\)\")",
+      "Bash(.venv/Scripts/python -c \"from core import checkin; print\\('OK: import'\\)\")",
+      "Bash(.venv/Scripts/python *)",
+      "mcp__serena__initial_instructions",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__activate_project",
+      "mcp__serena__find_symbol",
+      "mcp__serena__read_file",
+      "mcp__serena__search_for_pattern",
+      "Bash(git stash *)",
+      "Bash(git reflog *)"
     ]
   }
 }

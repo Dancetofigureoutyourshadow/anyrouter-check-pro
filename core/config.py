@@ -69,6 +69,30 @@ class ProviderConfig:
             waf_cookie_names=data.get('waf_cookie_names', []),
         )
 
+    @classmethod
+    def from_db_row(cls, row: dict) -> 'ProviderConfig':
+        """从数据库行创建 ProviderConfig
+
+        Args:
+            row: 数据库查询结果字典
+        """
+        cookie_names = row.get('waf_cookie_names', '[]')
+        if isinstance(cookie_names, str):
+            try:
+                cookie_names = json.loads(cookie_names)
+            except json.JSONDecodeError:
+                cookie_names = []
+        return cls(
+            name=row['name'],
+            domain=row['domain'],
+            login_path=row.get('login_path', '/login'),
+            sign_in_path=row.get('sign_in_path'),
+            user_info_path=row.get('user_info_path', '/api/user/self'),
+            api_user_key=row.get('api_user_key', 'new-api-user'),
+            bypass_method=row.get('bypass_method'),
+            waf_cookie_names=cookie_names if isinstance(cookie_names, list) else [],
+        )
+
     def needs_waf_cookies(self) -> bool:
         """判断是否需要通过 Playwright 获取 WAF cookies"""
         return self.bypass_method == 'waf_cookies'
@@ -78,36 +102,51 @@ class ProviderConfig:
         return self.sign_in_path is not None
 
 
-def load_providers() -> dict[str, ProviderConfig]:
+def load_providers(db=None) -> dict[str, ProviderConfig]:
     """加载所有 Provider 配置
 
-    优先使用内置的 anyrouter / agentrouter，
-    再从环境变量 PROVIDERS（JSON）加载自定义配置进行覆盖。
+    优先从数据库读取，再从环境变量 PROVIDERS（JSON）覆盖/扩展。
+    若 db 为 None 则回退到内置默认配置。
     """
-    providers: dict[str, ProviderConfig] = {
-        'anyrouter': ProviderConfig(
-            name='anyrouter',
-            domain='https://anyrouter.top',
-            login_path='/login',
-            sign_in_path='/api/user/sign_in',
-            user_info_path='/api/user/self',
-            api_user_key='new-api-user',
-            bypass_method='waf_cookies',
-            waf_cookie_names=['acw_tc', 'cdn_sec_tc', 'acw_sc__v2'],
-        ),
-        'agentrouter': ProviderConfig(
-            name='agentrouter',
-            domain='https://agentrouter.org',
-            login_path='/login',
-            sign_in_path=None,  # 自动签到，无需单独接口
-            user_info_path='/api/user/self',
-            api_user_key='new-api-user',
-            bypass_method='waf_cookies',
-            waf_cookie_names=['acw_tc'],
-        ),
-    }
+    providers: dict[str, ProviderConfig] = {}
 
-    # 从环境变量加载自定义 Provider（可选）
+    # 从数据库读取
+    if db is not None:
+        try:
+            for row in db.get_providers():
+                try:
+                    providers[row['name']] = ProviderConfig.from_db_row(row)
+                except Exception as e:
+                    print(f'[WARNING] 解析 Provider "{row.get("name")}" 失败: {e}')
+        except Exception:
+            pass
+
+    # 数据库为空时回退到内置默认
+    if not providers:
+        providers = {
+            'anyrouter': ProviderConfig(
+                name='anyrouter',
+                domain='https://anyrouter.top',
+                login_path='/login',
+                sign_in_path='/api/user/sign_in',
+                user_info_path='/api/user/self',
+                api_user_key='new-api-user',
+                bypass_method='waf_cookies',
+                waf_cookie_names=['acw_tc', 'cdn_sec_tc', 'acw_sc__v2'],
+            ),
+            'agentrouter': ProviderConfig(
+                name='agentrouter',
+                domain='https://agentrouter.org',
+                login_path='/login',
+                sign_in_path=None,
+                user_info_path='/api/user/self',
+                api_user_key='new-api-user',
+                bypass_method='waf_cookies',
+                waf_cookie_names=['acw_tc'],
+            ),
+        }
+
+    # 从环境变量加载自定义 Provider（可选，覆盖同名配置）
     providers_str = os.getenv('PROVIDERS')
     if providers_str:
         try:
@@ -124,6 +163,6 @@ def load_providers() -> dict[str, ProviderConfig]:
     return providers
 
 
-def get_provider_choices() -> list[str]:
+def get_provider_choices(db=None) -> list[str]:
     """获取所有可用 Provider 名称列表（用于 GUI 下拉选择）"""
-    return list(load_providers().keys())
+    return list(load_providers(db).keys())

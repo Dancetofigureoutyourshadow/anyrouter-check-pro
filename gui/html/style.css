@@ -15,6 +15,7 @@ body {
     height: 100vh;
     overflow: hidden;
     font-size: 13px;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* === 滚动条 === */
@@ -26,11 +27,11 @@ body {
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: #2e3a4a;
+    background: #2a3c52;
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #3d5068;
+    background: #3a5070;
 }
 
 /* === 左侧导航栏 === */
@@ -43,7 +44,7 @@ body {
     align-items: center;
     padding: 16px 0;
     gap: 6px;
-    border-right: 1px solid #1e2e42;
+    border-right: 1px solid #1e3048;
 }
 
 .logo {
@@ -61,7 +62,7 @@ body {
     border-radius: 12px;
     font-size: 20px;
     cursor: pointer;
-    color: #6b7c93;
+    color: #7a8ea8;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
@@ -71,18 +72,43 @@ body {
 
 .nav-btn:hover {
     background-color: #1a2c42;
-    color: #c8d6e5;
+    color: #d0dae8;
 }
 
 .nav-btn.active {
     background-color: #1a3a5f;
-    color: #2563eb;
+    color: #3b82f6;
+}
+
+.sidebar-spacer {
+    flex: 1;
 }
 
 .version {
-    margin-top: auto;
     font-size: 10px;
-    color: #6b7c93;
+    color: #5a6e85;
+}
+
+/* === 主题切换按钮 === */
+.theme-btn {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #7a8ea8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.theme-btn:hover {
+    background-color: #1a2c42;
+    color: #d0dae8;
 }
 
 /* === 右侧内容区 === */
@@ -120,13 +146,13 @@ body {
 .page h1 {
     font-size: 22px;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #e8edf3;
 }
 
 /* === 玻璃卡片 === */
 .card {
-    background-color: rgba(21, 31, 46, 0.92);
-    border: 1px solid rgba(46, 70, 110, 0.6);
+    background-color: rgba(20, 30, 48, 0.85);
+    border: 1px solid rgba(55, 75, 110, 0.5);
     border-radius: 14px;
     padding: 20px;
     backdrop-filter: blur(8px);
@@ -135,7 +161,7 @@ body {
 .card h3 {
     font-size: 14px;
     font-weight: 600;
-    color: #e2e8f0;
+    color: #e8edf3;
     margin-bottom: 14px;
 }
 
@@ -149,14 +175,14 @@ body {
 
 .card-header label {
     font-size: 12px;
-    color: #6b7c93;
+    color: #8a9bb5;
 }
 
 /* === 按钮 === */
 .btn {
-    background-color: #1a2736;
-    color: #c8d6e5;
-    border: 1px solid #2e3a4a;
+    background-color: #1c2b3d;
+    color: #d0dae8;
+    border: 1px solid #324560;
     border-radius: 8px;
     padding: 8px 18px;
     font-size: 13px;
@@ -167,18 +193,18 @@ body {
 }
 
 .btn:hover {
-    background-color: #243447;
+    background-color: #263b54;
     border-color: #4a6fa5;
 }
 
 .btn:active {
-    background-color: #1a2736;
+    background-color: #1c2b3d;
 }
 
 .btn:disabled {
-    color: #4a5568;
-    background-color: #141e2b;
-    border-color: #1e2a38;
+    color: #4e5f75;
+    background-color: #151f2e;
+    border-color: #243040;
     cursor: not-allowed;
 }
 
@@ -213,39 +239,49 @@ body {
     table-layout: auto;
 }
 
+.data-table.fixed-cols {
+    table-layout: fixed;
+}
+
 .data-table thead th {
-    background-color: #141e2b;
-    color: #8899aa;
+    background-color: #162233;
+    color: #94a6be;
     padding: 10px 14px;
     text-align: left;
     font-weight: 600;
     font-size: 12px;
-    border-bottom: 2px solid #2e3a4a;
+    border-bottom: 2px solid #2e4058;
     white-space: nowrap;
     user-select: none;
 }
 
 .data-table tbody td {
     padding: 10px 14px;
-    border-bottom: 1px solid #1e2a38;
-    color: #c8d6e5;
+    border-bottom: 1px solid #223348;
+    color: #d0dae8;
     font-size: 13px;
 }
 
 .data-table tbody tr:hover {
-    background-color: rgba(37, 99, 235, 0.08);
+    background-color: rgba(59, 130, 246, 0.16);
 }
 
 .data-table tbody tr.selected {
-    background-color: rgba(37, 99, 235, 0.15);
+    background-color: rgba(59, 130, 246, 0.25);
+    box-shadow: inset 3px 0 0 0 #3b82f6;
 }
 
 .data-table tbody tr:nth-child(even) {
-    background-color: rgba(26, 39, 54, 0.4);
+    background-color: rgba(26, 42, 62, 0.5);
 }
 
 .data-table tbody tr:nth-child(even):hover {
-    background-color: rgba(37, 99, 235, 0.12);
+    background-color: rgba(59, 130, 246, 0.20);
+}
+
+.data-table tbody tr:nth-child(even).selected {
+    background-color: rgba(59, 130, 246, 0.28);
+    box-shadow: inset 3px 0 0 0 #3b82f6;
 }
 
 .status-success {
@@ -270,9 +306,9 @@ body {
 
 /* === 表单控件 === */
 select, input[type="text"], textarea {
-    background-color: #141e2b;
-    color: #e2e8f0;
-    border: 1px solid #2e3a4a;
+    background-color: #162233;
+    color: #e8edf3;
+    border: 1px solid #324560;
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 13px;
@@ -288,7 +324,7 @@ select:hover, input[type="text"]:hover, textarea:hover {
 
 select:focus, input[type="text"]:focus, textarea:focus {
     border-color: #4a6fa5;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
 }
 
 select {
@@ -296,7 +332,7 @@ select {
     min-width: 140px;
     width: auto;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238899aa'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a6be'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     padding-right: 32px;
@@ -321,11 +357,11 @@ textarea {
     gap: 8px;
     cursor: pointer;
     font-size: 13px;
-    color: #c8d6e5;
+    color: #d0dae8;
     padding: 6px 14px;
     border-radius: 8px;
-    border: 1px solid #2e3a4a;
-    background-color: #141e2b;
+    border: 1px solid #324560;
+    background-color: #162233;
     transition: all 0.15s ease;
 }
 
@@ -349,11 +385,11 @@ textarea {
 }
 
 .log-area {
-    background-color: #141e2b;
-    border: 1px solid #2e3a4a;
+    background-color: #131d2a;
+    border: 1px solid #2a3c52;
     border-radius: 8px;
     padding: 14px;
-    color: #10b981;
+    color: #34d399;
     font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
     font-size: 12px;
     line-height: 1.6;
@@ -384,19 +420,28 @@ textarea {
 }
 
 .modal-content {
-    background-color: #141e2b;
-    border: 1px solid #2e3a4a;
+    background-color: #162233;
+    border: 1px solid #324560;
     border-radius: 16px;
     padding: 28px 32px;
     width: 480px;
     max-width: 90vw;
+    max-height: 88vh;
+    overflow-y: auto;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+}
+
+/* 定时任务模态框：内容较多，宽一点且支持纵向滚动 */
+.modal-content.modal-scrollable {
+    width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
 }
 
 .modal-content h2 {
     font-size: 18px;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #e8edf3;
     margin-bottom: 20px;
 }
 
@@ -408,7 +453,7 @@ textarea {
     display: block;
     font-size: 12px;
     font-weight: 600;
-    color: #8899aa;
+    color: #94a6be;
     margin-bottom: 6px;
 }
 
@@ -436,7 +481,7 @@ textarea {
 .history-card .card-header {
     flex-shrink: 0;
     padding-bottom: 14px;
-    border-bottom: 1px solid #2e3a4a;
+    border-bottom: 1px solid #2a3c52;
     margin-bottom: 0;
 }
 
@@ -453,7 +498,7 @@ textarea {
 .history-card .pagination {
     flex-shrink: 0;
     padding-top: 10px;
-    border-top: 1px solid #2e3a4a;
+    border-top: 1px solid #2a3c52;
     margin-top: 0;
 }
 
@@ -464,7 +509,7 @@ textarea {
     justify-content: space-between;
     padding: 14px 0 4px;
     font-size: 12px;
-    color: #6b7c93;
+    color: #8a9bb5;
 }
 
 .pagination-controls {
@@ -483,101 +528,562 @@ textarea {
 /* === 空状态 === */
 .empty-state {
     text-align: center;
-    color: #6b7c93;
+    color: #7a8ea8;
     padding: 32px;
     font-size: 13px;
 }
 
-/* === 系统主题适配（浅色模式） === */
+/* === 浅色模式（data-theme 属性优先，系统偏好兜底） === */
+html[data-theme="light"] body {
+    background-color: #f0f2f5;
+    color: #374151;
+}
+
+html[data-theme="light"] .sidebar {
+    background-color: #e8eaed;
+    border-right-color: #d1d5db;
+}
+
+html[data-theme="light"] .nav-btn {
+    color: #6b7280;
+}
+html[data-theme="light"] .nav-btn:hover {
+    background-color: #d0d4da;
+    color: #374151;
+}
+html[data-theme="light"] .nav-btn.active {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+html[data-theme="light"] .card {
+    background-color: #ffffff;
+    border-color: #e5e7eb;
+}
+
+html[data-theme="light"] .card h3,
+html[data-theme="light"] .page h1 {
+    color: #111827;
+}
+
+html[data-theme="light"] .btn {
+    background-color: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db;
+}
+html[data-theme="light"] .btn:hover {
+    background-color: #e5e7eb;
+}
+html[data-theme="light"] .btn.primary {
+    background-color: #2563eb;
+    color: #fff;
+}
+
+html[data-theme="light"] .data-table thead th {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    border-bottom-color: #d1d5db;
+}
+html[data-theme="light"] .data-table tbody td {
+    border-bottom-color: #e5e7eb;
+    color: #374151;
+}
+html[data-theme="light"] .data-table tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.06);
+}
+html[data-theme="light"] .data-table tbody tr.selected {
+    background-color: rgba(37, 99, 235, 0.12);
+    box-shadow: inset 3px 0 0 0 #2563eb;
+}
+html[data-theme="light"] .data-table tbody tr:nth-child(even) {
+    background-color: #f9fafb;
+}
+html[data-theme="light"] .data-table tbody tr:nth-child(even):hover {
+    background-color: rgba(37, 99, 235, 0.08);
+}
+html[data-theme="light"] .data-table tbody tr:nth-child(even).selected {
+    background-color: rgba(37, 99, 235, 0.12);
+    box-shadow: inset 3px 0 0 0 #2563eb;
+}
+
+html[data-theme="light"] select,
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] textarea {
+    background-color: #f3f4f6;
+    color: #111827;
+    border-color: #d1d5db;
+}
+
+html[data-theme="light"] .log-area {
+    background-color: #f3f4f6;
+    color: #065f46;
+    border-color: #d1d5db;
+}
+
+html[data-theme="light"] .modal-content {
+    background-color: #ffffff;
+    border-color: #e5e7eb;
+}
+html[data-theme="light"] .modal-content h2 {
+    color: #111827;
+}
+
+html[data-theme="light"] .checkbox-group label {
+    background-color: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db;
+}
+
+html[data-theme="light"] .version {
+    color: #9ca3af;
+}
+
+html[data-theme="light"] .theme-btn {
+    color: #9ca3af;
+}
+html[data-theme="light"] .theme-btn:hover {
+    background-color: #d0d4da;
+    color: #374151;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: #c4c9d1;
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: #a1a7b2;
+}
+
+/* 系统偏好兜底（无 data-theme 属性时） */
 @media (prefers-color-scheme: light) {
-    body {
+    html:not([data-theme]) body {
         background-color: #f0f2f5;
         color: #374151;
     }
-
-    .sidebar {
+    html:not([data-theme]) .sidebar {
         background-color: #e8eaed;
         border-right-color: #d1d5db;
     }
-
-    .nav-btn {
+    html:not([data-theme]) .nav-btn {
         color: #6b7280;
     }
-    .nav-btn:hover {
+    html:not([data-theme]) .nav-btn:hover {
         background-color: #d0d4da;
         color: #374151;
     }
-    .nav-btn.active {
+    html:not([data-theme]) .nav-btn.active {
         background-color: #dbeafe;
         color: #2563eb;
     }
-
-    .card {
+    html:not([data-theme]) .card {
         background-color: #ffffff;
         border-color: #e5e7eb;
     }
-
-    .card h3,
-    .page h1 {
+    html:not([data-theme]) .card h3,
+    html:not([data-theme]) .page h1 {
         color: #111827;
     }
-
-    .btn {
+    html:not([data-theme]) .btn {
         background-color: #f3f4f6;
         color: #374151;
         border-color: #d1d5db;
     }
-    .btn:hover {
+    html:not([data-theme]) .btn:hover {
         background-color: #e5e7eb;
     }
-    .btn.primary {
+    html:not([data-theme]) .btn.primary {
         background-color: #2563eb;
         color: #fff;
     }
-
-    .data-table thead th {
+    html:not([data-theme]) .data-table thead th {
         background-color: #f3f4f6;
         color: #6b7280;
         border-bottom-color: #d1d5db;
     }
-    .data-table tbody td {
+    html:not([data-theme]) .data-table tbody td {
         border-bottom-color: #e5e7eb;
         color: #374151;
     }
-    .data-table tbody tr:hover {
-        background-color: rgba(37, 99, 235, 0.04);
+    html:not([data-theme]) .data-table tbody tr:hover {
+        background-color: rgba(37, 99, 235, 0.06);
     }
-    .data-table tbody tr:nth-child(even) {
+    html:not([data-theme]) .data-table tbody tr.selected {
+        background-color: rgba(37, 99, 235, 0.12);
+        box-shadow: inset 3px 0 0 0 #2563eb;
+    }
+    html:not([data-theme]) .data-table tbody tr:nth-child(even) {
         background-color: #f9fafb;
     }
-
-    select, input[type="text"], textarea {
+    html:not([data-theme]) select,
+    html:not([data-theme]) input[type="text"],
+    html:not([data-theme]) textarea {
         background-color: #f3f4f6;
         color: #111827;
         border-color: #d1d5db;
     }
-
-    .log-area {
+    html:not([data-theme]) .log-area {
         background-color: #f3f4f6;
         color: #065f46;
         border-color: #d1d5db;
     }
-
-    .modal-content {
+    html:not([data-theme]) .modal-content {
         background-color: #ffffff;
         border-color: #e5e7eb;
     }
-    .modal-content h2 {
+    html:not([data-theme]) .modal-content h2 {
         color: #111827;
     }
-
-    .checkbox-group label {
+    html:not([data-theme]) .checkbox-group label {
         background-color: #f3f4f6;
         color: #374151;
         border-color: #d1d5db;
     }
-
-    .version {
+    html:not([data-theme]) .version {
         color: #9ca3af;
     }
+    html:not([data-theme]) .theme-btn {
+        color: #9ca3af;
+    }
+    html:not([data-theme]) .theme-btn:hover {
+        background-color: #d0d4da;
+        color: #374151;
+    }
+    html:not([data-theme]) ::-webkit-scrollbar-thumb {
+        background: #c4c9d1;
+    }
+    html:not([data-theme]) ::-webkit-scrollbar-thumb:hover {
+        background: #a1a7b2;
+    }
+}
+
+/* === 定时任务：cron 表达式输入 + 预览 === */
+.cron-help {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #8a9bb5;
+    line-height: 1.8;
+}
+
+/* 模态框内：执行账号 checkbox 组（限高 + 滚动） */
+.schedule-account-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid #324560;
+    border-radius: 8px;
+    background-color: #131d2a;
+}
+
+.schedule-account-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #d0dae8;
+    padding: 4px 6px;
+    border-radius: 6px;
+    user-select: none;
+}
+
+.schedule-account-list label:hover {
+    background-color: rgba(37, 99, 235, 0.08);
+}
+
+.schedule-account-list input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.account-provider {
+    color: #7a8ea8;
+    font-size: 11px;
+}
+
+/* 全选/全不选 快捷链接 */
+.account-quick {
+    float: right;
+    font-weight: 400;
+    font-size: 11px;
+}
+
+.account-quick a {
+    color: #60a5fa;
+    text-decoration: none;
+    margin: 0 4px;
+}
+
+.account-quick a:hover {
+    text-decoration: underline;
+}
+
+/* 部分成功状态色 */
+.status-partial {
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+/* 定时任务执行历史：日志详情弹窗内的 pre */
+.schedule-log-message {
+    margin: 0;
+    padding: 10px 12px;
+    max-height: 60vh;
+    min-width: 480px;
+    overflow: auto;
+    background-color: #131d2a;
+    border: 1px solid #2a3c52;
+    border-radius: 6px;
+    color: #b6c2d1;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+}
+
+.cron-help code {
+    color: #60a5fa;
+    background-color: rgba(37, 99, 235, 0.12);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 11px;
+}
+
+.cron-preview {
+    background-color: #131d2a;
+    border: 1px solid #324560;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #c8d6e5;
+}
+
+.cron-preview code {
+    color: #60a5fa;
+    background-color: rgba(37, 99, 235, 0.12);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+}
+
+.cron-preview-times {
+    background-color: transparent;
+    color: #8ed1a4;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+    white-space: pre;
+}
+
+/* 表格内 Cron 表达式高亮 */
+#schedule-table code {
+    color: #60a5fa;
+    background-color: rgba(37, 99, 235, 0.12);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 12px;
+}
+
+/* 浅色模式：cron / toast / confirm 等组件 */
+html[data-theme="light"] .cron-help {
+    color: #6b7280;
+}
+html[data-theme="light"] .cron-help code,
+html[data-theme="light"] .cron-preview code,
+html[data-theme="light"] #schedule-table code {
+    color: #1d4ed8;
+    background-color: rgba(37, 99, 235, 0.08);
+}
+html[data-theme="light"] .cron-preview {
+    background-color: #f3f4f6;
+    border-color: #d1d5db;
+    color: #374151;
+}
+html[data-theme="light"] .cron-preview-times {
+    color: #047857;
+}
+html[data-theme="light"] .schedule-account-list {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+html[data-theme="light"] .schedule-account-list label {
+    color: #374151;
+}
+html[data-theme="light"] .schedule-account-list label:hover {
+    background-color: rgba(37, 99, 235, 0.04);
+}
+html[data-theme="light"] .account-provider {
+    color: #6b7280;
+}
+html[data-theme="light"] .account-quick a {
+    color: #1d4ed8;
+}
+html[data-theme="light"] .schedule-log-message {
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #374151;
+}
+html[data-theme="light"] .toast {
+    background-color: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+html[data-theme="light"] .confirm-overlay .confirm-box {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+html[data-theme="light"] .confirm-overlay .confirm-box h3 {
+    color: #111827;
+}
+html[data-theme="light"] .confirm-overlay .confirm-box p {
+    color: #6b7280;
+}
+
+/* 系统偏好兜底 */
+@media (prefers-color-scheme: light) {
+    html:not([data-theme]) .cron-help {
+        color: #6b7280;
+    }
+    html:not([data-theme]) .cron-help code,
+    html:not([data-theme]) .cron-preview code,
+    html:not([data-theme]) #schedule-table code {
+        color: #1d4ed8;
+        background-color: rgba(37, 99, 235, 0.08);
+    }
+    html:not([data-theme]) .cron-preview {
+        background-color: #f3f4f6;
+        border-color: #d1d5db;
+        color: #374151;
+    }
+    html:not([data-theme]) .cron-preview-times {
+        color: #047857;
+    }
+    html:not([data-theme]) .schedule-account-list {
+        background-color: #f9fafb;
+        border-color: #d1d5db;
+    }
+    html:not([data-theme]) .schedule-account-list label {
+        color: #374151;
+    }
+    html:not([data-theme]) .schedule-account-list label:hover {
+        background-color: rgba(37, 99, 235, 0.04);
+    }
+    html:not([data-theme]) .account-provider {
+        color: #6b7280;
+    }
+    html:not([data-theme]) .account-quick a {
+        color: #1d4ed8;
+    }
+    html:not([data-theme]) .schedule-log-message {
+        background-color: #f9fafb;
+        border-color: #e5e7eb;
+        color: #374151;
+    }
+    html:not([data-theme]) .toast {
+        background-color: #1f2937;
+        border-color: #374151;
+        color: #e5e7eb;
+    }
+    html:not([data-theme]) .confirm-overlay .confirm-box {
+        background-color: #f9fafb;
+        border-color: #d1d5db;
+    }
+    html:not([data-theme]) .confirm-overlay .confirm-box h3 {
+        color: #111827;
+    }
+    html:not([data-theme]) .confirm-overlay .confirm-box p {
+        color: #6b7280;
+    }
+}
+
+/* === Toast 浮窗 === */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    background-color: #1e3a5f;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: #dbeafe;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+    animation: toast-in 0.3s ease;
+    max-width: 360px;
+}
+
+.toast.toast-success { background-color: #14532d; border-color: #22c55e; color: #bbf7d0; }
+.toast.toast-error   { background-color: #450a0a; border-color: #ef4444; color: #fecaca; }
+.toast.toast-warning { background-color: #78350f; border-color: #f59e0b; color: #fef3c7; }
+
+.toast.toast-out {
+    animation: toast-out 0.25s ease forwards;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-out {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(40px); }
+}
+
+/* === 确认弹窗（替代原生 confirm） === */
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+    backdrop-filter: blur(4px);
+}
+
+.confirm-overlay.hidden {
+    display: none;
+}
+
+.confirm-box {
+    background-color: #162233;
+    border: 1px solid #324560;
+    border-radius: 14px;
+    padding: 24px 28px;
+    width: 380px;
+    max-width: 90vw;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.confirm-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e8edf3;
+    margin-bottom: 10px;
+}
+
+.confirm-box p {
+    font-size: 13px;
+    color: #94a6be;
+    line-height: 1.6;
+    margin-bottom: 20px;
 }
