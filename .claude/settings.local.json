@@ -24,7 +24,8 @@
       "Bash(git reflog *)",
       "Bash(.venv/Scripts/pip install *)",
       "Bash(.venv/Scripts/pyinstaller build.spec --noconfirm --clean)",
-      "Bash(.venv/Scripts/pip show *)"
+      "Bash(.venv/Scripts/pip show *)",
+      "Bash(F:/python/project/anyrouter-check-pro/.venv/Scripts/pyinstaller.exe --version)"
     ]
   }
 }
