@@ -5,6 +5,9 @@
 
 ---
 
+感谢社区支持：[https://linux.do](https://linux.do)
+
+
 ## 一、项目简介
 
 AnyRouter Check-Pro 是一个面向 [anyrouter.top](https://anyrouter.top) / [agentrouter.org](https://agentrouter.org) 等 New-API 系站点的**桌面可视化签到工具**。
