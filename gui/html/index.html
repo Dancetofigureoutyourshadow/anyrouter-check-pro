@@ -7,6 +7,34 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- 自定义标题栏 -->
+    <div class="title-bar pywebview-drag-region">
+        <div class="title-bar-text">✦ AnyRouter Check-Pro</div>
+        <div class="title-bar-controls">
+            <button class="title-btn" id="btn-minimize" title="最小化">─</button>
+            <button class="title-btn" id="btn-maximize" title="最大化">□</button>
+            <button class="title-btn title-btn--close" id="btn-close" title="关闭">✕</button>
+        </div>
+    </div>
+
+    <!-- SVG 液态扭曲滤镜 -->
+    <svg class="svg-filters" aria-hidden="true">
+        <defs>
+            <filter id="liquid-warp-subtle">
+                <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- 动态背景 -->
+    <div class="bg-canvas" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb--1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb--2" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb--3" aria-hidden="true"></div>
+
+    <!-- 应用主体 -->
+    <div class="app-wrapper">
     <!-- 左侧导航栏 -->
     <nav class="sidebar">
         <div class="logo">✦</div>
@@ -45,19 +73,21 @@
                     <button id="btn-delete-account" class="btn danger">删除</button>
                     <button id="btn-toggle-account" class="btn">启用/禁用</button>
                 </div>
-                <table class="data-table" id="account-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>名称</th>
-                            <th>Provider</th>
-                            <th>API User</th>
-                            <th>状态</th>
-                            <th>创建时间</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="account-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>Provider</th>
+                                <th>API User</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -69,6 +99,7 @@
                     <button id="btn-checkin-all" class="btn primary">签到全部已启用账号</button>
                     <button id="btn-checkin-selected" class="btn">签到选中账号</button>
                     <button id="btn-clear-log" class="btn">清空日志</button>
+                    <div></div>
                 </div>
                 <div id="account-checkboxes" class="checkbox-group"></div>
             </div>
@@ -106,22 +137,20 @@
                     <button id="btn-refresh-history" class="btn">刷新</button>
                     <button id="btn-delete-history-log" class="btn danger">清除日志</button>
                 </div>
-                <table class="data-table" id="history-table-head">
-                    <thead>
-                        <tr>
-                            <th>时间</th>
-                            <th>账号</th>
-                            <th>状态</th>
-                            <th>签到前余额</th>
-                            <th>签到后余额</th>
-                            <th>签到前消耗</th>
-                            <th>签到后消耗</th>
-                            <th>消息</th>
-                        </tr>
-                    </thead>
-                </table>
                 <div class="table-scroll">
                     <table class="data-table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>账号</th>
+                                <th>状态</th>
+                                <th>签到前余额</th>
+                                <th>签到后余额</th>
+                                <th>签到前消耗</th>
+                                <th>签到后消耗</th>
+                                <th>消息</th>
+                            </tr>
+                        </thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -134,19 +163,21 @@
             <h1>余额数据</h1>
             <div class="card">
                 <h3>各账号最新余额快照</h3>
-                <table class="data-table" id="latest-balance-table">
-                    <thead>
-                        <tr>
-                            <th>账号</th>
-                            <th>Provider</th>
-                            <th>当前余额</th>
-                            <th>累计消耗</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="latest-balance-table">
+                        <thead>
+                            <tr>
+                                <th>账号</th>
+                                <th>Provider</th>
+                                <th>当前余额</th>
+                                <th>累计消耗</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
-            <div class="card">
+            <div class="card scrollable-card">
                 <div class="card-header">
                     <label>历史记录筛选:</label>
                     <select id="balance-account-filter">
@@ -164,18 +195,20 @@
                     <button id="btn-refresh-balance" class="btn">刷新</button>
                     <button id="btn-delete-balance-log" class="btn danger">清除日志</button>
                 </div>
-                <table class="data-table" id="balance-history-table">
-                    <thead>
-                        <tr>
-                            <th>时间</th>
-                            <th>账号</th>
-                            <th>余额</th>
-                            <th>累计消耗</th>
-                            <th>总额度</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="balance-history-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>账号</th>
+                                <th>余额</th>
+                                <th>累计消耗</th>
+                                <th>总额度</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
                 <div id="balance-pagination" class="pagination"></div>
             </div>
         </section>
@@ -189,19 +222,21 @@
                     <button id="btn-edit-provider" class="btn">编辑</button>
                     <button id="btn-delete-provider" class="btn danger">删除</button>
                 </div>
-                <table class="data-table" id="provider-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>名称</th>
-                            <th>域名</th>
-                            <th>签到路径</th>
-                            <th>WAF 绕过</th>
-                            <th>来源</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="provider-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>域名</th>
+                                <th>签到路径</th>
+                                <th>WAF 绕过</th>
+                                <th>来源</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -216,24 +251,26 @@
                     <button id="btn-toggle-schedule" class="btn">启用/禁用</button>
                     <button id="btn-run-schedule" class="btn">执行</button>
                 </div>
-                <table class="data-table" id="schedule-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>名称</th>
-                            <th>Cron</th>
-                            <th>账号</th>
-                            <th>状态</th>
-                            <th>上次执行</th>
-                            <th>上次结果</th>
-                            <th>创建时间</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>Cron</th>
+                                <th>账号</th>
+                                <th>状态</th>
+                                <th>上次执行</th>
+                                <th>上次结果</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="card">
+            <div class="card scrollable-card">
                 <h3>执行历史</h3>
                 <div class="card-header">
                     <label>筛选任务:</label>
@@ -249,28 +286,31 @@
                     <button id="btn-refresh-schedule-log" class="btn">刷新</button>
                     <button id="btn-delete-schedule-log" class="btn danger">清除日志</button>
                 </div>
-                <table class="data-table" id="schedule-log-table">
-                    <thead>
-                        <tr>
-                            <th>时间</th>
-                            <th>任务名</th>
-                            <th>状态</th>
-                            <th>成功/总数</th>
-                            <th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="data-table" id="schedule-log-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>任务名</th>
+                                <th>状态</th>
+                                <th>成功/总数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
                 <div id="schedule-log-pagination" class="pagination"></div>
             </div>
         </section>
     </main>
+    </div>
 
     <!-- 环境检测弹窗 -->
     <div id="env-modal" class="modal hidden">
         <div class="modal-content" style="width: 520px;">
             <h2>环境检测</h2>
-            <div id="env-status" style="margin-bottom: 16px; font-size: 14px; color: #c8d6e5;">
+            <div id="env-status" style="margin-bottom: 16px; font-size: 14px; color: rgba(255,255,255,0.85);">
                 正在检测 Playwright Chromium 环境...
             </div>
             <pre id="env-log" class="log-area" style="min-height: 120px; max-height: 240px; display: none;"></pre>
@@ -312,40 +352,42 @@
     <!-- 模态框：新增/编辑定时任务（可视化 Cron） -->
     <div id="schedule-modal" class="modal hidden">
         <div class="modal-content modal-scrollable">
-            <h2 id="schedule-modal-title">新增定时任务</h2>
-            <input type="hidden" id="schedule-id">
-            <div class="form-group">
-                <label>任务名称</label>
-                <input type="text" id="schedule-name" placeholder="给定时任务起个名字">
-            </div>
-            <div class="form-group">
-                <label>
-                    执行账号
-                    <span class="account-quick">
-                        <a href="#" id="btn-acc-all">全选</a> /
-                        <a href="#" id="btn-acc-none">全不选</a>
-                    </span>
-                </label>
-                <div id="schedule-accounts" class="schedule-account-list"></div>
-            </div>
-            <div class="form-group">
-                <label>Cron 表达式（分 时 日 月 周）</label>
-                <input type="text" id="cron-custom" placeholder="例如：*/10 * * * *（每 10 分钟）或 0 9 * * *（每天 9 点）">
-                <div class="cron-help">
-                    支持：<code>*</code> 任意　<code>N</code> 指定值　<code>N-M</code> 区间　<code>N,M,K</code> 列表　<code>*/N</code> 步长　<code>N-M/K</code> 区间步长
+            <div class="modal-inner">
+                <h2 id="schedule-modal-title">新增定时任务</h2>
+                <input type="hidden" id="schedule-id">
+                <div class="form-group">
+                    <label>任务名称</label>
+                    <input type="text" id="schedule-name" placeholder="给定时任务起个名字">
                 </div>
-            </div>
-            <div class="form-group">
-                <label>预览</label>
-                <div class="cron-preview">
-                    <div>表达式：<code id="cron-preview-expr">-</code></div>
-                    <div style="margin-top: 6px;">未来 5 次执行：</div>
-                    <pre id="cron-preview-next" class="cron-preview-times">-</pre>
+                <div class="form-group">
+                    <label>
+                        执行账号
+                        <span class="account-quick">
+                            <a href="#" id="btn-acc-all">全选</a> /
+                            <a href="#" id="btn-acc-none">全不选</a>
+                        </span>
+                    </label>
+                    <div id="schedule-accounts" class="schedule-account-list"></div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button id="btn-schedule-cancel" class="btn">取消</button>
-                <button id="btn-schedule-confirm" class="btn primary">确认</button>
+                <div class="form-group">
+                    <label>Cron 表达式（分 时 日 月 周）</label>
+                    <input type="text" id="cron-custom" placeholder="例如：*/10 * * * *（每 10 分钟）或 0 9 * * *（每天 9 点）">
+                    <div class="cron-help">
+                        支持：<code>*</code> 任意　<code>N</code> 指定值　<code>N-M</code> 区间　<code>N,M,K</code> 列表　<code>*/N</code> 步长　<code>N-M/K</code> 区间步长
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>预览</label>
+                    <div class="cron-preview">
+                        <div>表达式：<code id="cron-preview-expr">-</code></div>
+                        <div style="margin-top: 6px;">未来 5 次执行：</div>
+                        <pre id="cron-preview-next" class="cron-preview-times">-</pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-schedule-cancel" class="btn">取消</button>
+                    <button id="btn-schedule-confirm" class="btn primary">确认</button>
+                </div>
             </div>
         </div>
     </div>
@@ -353,10 +395,12 @@
     <!-- 模态框：定时任务执行日志详情 -->
     <div id="schedule-log-modal" class="modal hidden">
         <div class="modal-content modal-scrollable">
-            <h2>执行日志</h2>
-            <pre id="schedule-log-detail" class="schedule-log-message"></pre>
-            <div class="modal-footer">
-                <button id="btn-schedule-log-close" class="btn">关闭</button>
+            <div class="modal-inner">
+                <h2>执行日志</h2>
+                <pre id="schedule-log-detail" class="schedule-log-message"></pre>
+                <div class="modal-footer">
+                    <button id="btn-schedule-log-close" class="btn">关闭</button>
+                </div>
             </div>
         </div>
     </div>
@@ -364,46 +408,48 @@
     <!-- 模态框：添加/编辑站点 -->
     <div id="provider-modal" class="modal hidden">
         <div class="modal-content modal-scrollable">
-            <h2 id="provider-modal-title">添加站点</h2>
-            <input type="hidden" id="provider-id">
-            <div class="form-group">
-                <label>站点名称</label>
-                <input type="text" id="provider-name" placeholder="如 myrouter（唯一标识）">
-            </div>
-            <div class="form-group">
-                <label>域名</label>
-                <input type="text" id="provider-domain" placeholder="如 https://example.com">
-            </div>
-            <div class="form-group">
-                <label>登录页路径</label>
-                <input type="text" id="provider-login-path" placeholder="/login">
-            </div>
-            <div class="form-group">
-                <label>签到接口路径（留空表示自动签到）</label>
-                <input type="text" id="provider-sign-in-path" placeholder="/api/user/sign_in">
-            </div>
-            <div class="form-group">
-                <label>用户信息路径</label>
-                <input type="text" id="provider-user-info-path" placeholder="/api/user/self">
-            </div>
-            <div class="form-group">
-                <label>API User 请求头 Key</label>
-                <input type="text" id="provider-api-user-key" placeholder="new-api-user">
-            </div>
-            <div class="form-group">
-                <label>WAF 绕过方式</label>
-                <select id="provider-bypass-method">
-                    <option value="">不绕过</option>
-                    <option value="waf_cookies">WAF Cookies（Playwright）</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>WAF Cookie 名称（JSON 数组）</label>
-                <input type="text" id="provider-waf-cookies" placeholder='["acw_tc","cdn_sec_tc"]'>
-            </div>
-            <div class="modal-footer">
-                <button id="btn-provider-cancel" class="btn">取消</button>
-                <button id="btn-provider-confirm" class="btn primary">确认</button>
+            <div class="modal-inner">
+                <h2 id="provider-modal-title">添加站点</h2>
+                <input type="hidden" id="provider-id">
+                <div class="form-group">
+                    <label>站点名称</label>
+                    <input type="text" id="provider-name" placeholder="如 myrouter（唯一标识）">
+                </div>
+                <div class="form-group">
+                    <label>域名</label>
+                    <input type="text" id="provider-domain" placeholder="如 https://example.com">
+                </div>
+                <div class="form-group">
+                    <label>登录页路径</label>
+                    <input type="text" id="provider-login-path" placeholder="/login">
+                </div>
+                <div class="form-group">
+                    <label>签到接口路径（留空表示自动签到）</label>
+                    <input type="text" id="provider-sign-in-path" placeholder="/api/user/sign_in">
+                </div>
+                <div class="form-group">
+                    <label>用户信息路径</label>
+                    <input type="text" id="provider-user-info-path" placeholder="/api/user/self">
+                </div>
+                <div class="form-group">
+                    <label>API User 请求头 Key</label>
+                    <input type="text" id="provider-api-user-key" placeholder="new-api-user">
+                </div>
+                <div class="form-group">
+                    <label>WAF 绕过方式</label>
+                    <select id="provider-bypass-method">
+                        <option value="">不绕过</option>
+                        <option value="waf_cookies">WAF Cookies（Playwright）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>WAF Cookie 名称（JSON 数组）</label>
+                    <input type="text" id="provider-waf-cookies" placeholder='["acw_tc","cdn_sec_tc"]'>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-provider-cancel" class="btn">取消</button>
+                    <button id="btn-provider-confirm" class="btn primary">确认</button>
+                </div>
             </div>
         </div>
     </div>

@@ -20,7 +20,10 @@ from core.config import load_providers
 from core.database import Database
 from core.scheduler import TimingWheelScheduler
 
-HTML_DIR = Path(__file__).resolve().parent / 'html'
+if hasattr(sys, '_MEIPASS'):
+    HTML_DIR = Path(sys._MEIPASS) / 'gui' / 'html'
+else:
+    HTML_DIR = Path(__file__).resolve().parent / 'html'
 
 
 class Api:
@@ -33,6 +36,7 @@ class Api:
     def __init__(self, db: Database) -> None:
         self.db = db
         self._window: webview.Window | None = None
+        self._is_maximized = False
         # 全局签到锁：手动签到与定时签到串行，避免并发开两个 Chromium
         self._checkin_lock = threading.Lock()
         self._scheduler = TimingWheelScheduler(callback=self._on_schedule_fire)
@@ -54,6 +58,30 @@ class Api:
     def shutdown(self) -> None:
         """窗口关闭时调用，停止调度器"""
         self._scheduler.stop()
+
+    # ─────────── 窗口控制 ───────────
+
+    def minimize(self) -> None:
+        """最小化窗口"""
+        if self._window:
+            self._window.minimize()
+
+    def toggle_maximize(self) -> str:
+        """最大化/还原切换，返回当前是否最大化"""
+        if self._window:
+            if self._is_maximized:
+                self._window.restore()
+                self._is_maximized = False
+            else:
+                self._window.maximize()
+                self._is_maximized = True
+            return json.dumps({'maximized': self._is_maximized})
+        return json.dumps({'maximized': False})
+
+    def close(self) -> None:
+        """关闭窗口"""
+        if self._window:
+            self._window.destroy()
 
     # ─────────── 环境检测 ───────────
 
@@ -610,6 +638,7 @@ def create_app(db: Database) -> None:
         height=720,
         min_size=(960, 640),
         text_select=True,
+        frameless=True,
     )
     api.set_window(window)
     window.events.closed += api.shutdown

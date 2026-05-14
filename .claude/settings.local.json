@@ -21,7 +21,10 @@
       "mcp__serena__read_file",
       "mcp__serena__search_for_pattern",
       "Bash(git stash *)",
-      "Bash(git reflog *)"
+      "Bash(git reflog *)",
+      "Bash(.venv/Scripts/pip install *)",
+      "Bash(.venv/Scripts/pyinstaller build.spec --noconfirm --clean)",
+      "Bash(.venv/Scripts/pip show *)"
     ]
   }
 }

@@ -1037,10 +1037,147 @@ async function confirmDeleteLog() {
     closeDeleteLogModal();
 }
 
+// ─────────────────── 自定义下拉框（替代原生 select） ───────────────────
+
+function initCustomSelects() {
+    document.querySelectorAll('select').forEach(createCustomSelect);
+}
+
+function closeAllCustomDropdowns() {
+    document.querySelectorAll('.custom-select-dropdown.show').forEach(d => d.classList.remove('show'));
+    document.querySelectorAll('.custom-select.open').forEach(d => d.classList.remove('open'));
+}
+
+function positionDropdown(display, dropdown) {
+    const rect = display.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+
+    dropdown.style.left = rect.left + 'px';
+    dropdown.style.width = rect.width + 'px';
+    // 先显示才能拿到真实高度
+    dropdown.style.visibility = 'hidden';
+    dropdown.style.display = 'block';
+    const dropHeight = dropdown.offsetHeight;
+
+    if (spaceBelow < dropHeight + 8 && rect.top > dropHeight) {
+        dropdown.style.top = (rect.top - dropHeight - 4) + 'px';
+    } else {
+        dropdown.style.top = (rect.bottom + 4) + 'px';
+    }
+    dropdown.style.display = '';
+    dropdown.style.visibility = '';
+}
+
+function createCustomSelect(sel) {
+    if (sel.dataset.customized) return;
+    sel.dataset.customized = '1';
+    sel.style.display = 'none';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'custom-select-wrapper';
+
+    const display = document.createElement('div');
+    display.className = 'custom-select';
+    display.tabIndex = 0;
+
+    const text = document.createElement('span');
+    text.className = 'custom-select-text';
+    const arrow = document.createElement('span');
+    arrow.className = 'custom-select-arrow';
+    display.appendChild(text);
+    display.appendChild(arrow);
+
+    // dropdown 挂到 body，避免被 card 的 overflow: hidden 裁剪
+    const dropdown = document.createElement('div');
+    dropdown.className = 'custom-select-dropdown';
+    document.body.appendChild(dropdown);
+    display._dropdown = dropdown;
+
+    wrapper.appendChild(display);
+    sel.parentNode.insertBefore(wrapper, sel);
+
+    function sync() {
+        const opts = sel.options;
+        const selectedIdx = sel.selectedIndex;
+        text.textContent = selectedIdx >= 0 && opts[selectedIdx] ? opts[selectedIdx].text : '';
+        dropdown.innerHTML = '';
+        for (let i = 0; i < opts.length; i++) {
+            const opt = document.createElement('div');
+            opt.className = 'custom-select-option' + (i === selectedIdx ? ' selected' : '');
+            opt.textContent = opts[i].text;
+            opt.dataset.index = i;
+            opt.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                sel.selectedIndex = i;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                display.classList.remove('open');
+                dropdown.classList.remove('show');
+                sync();
+            });
+            dropdown.appendChild(opt);
+        }
+    }
+
+    display.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.contains('show');
+        closeAllCustomDropdowns();
+        if (!isOpen) {
+            display.classList.add('open');
+            positionDropdown(display, dropdown);
+            dropdown.classList.add('show');
+        }
+    });
+
+    display.addEventListener('blur', () => {
+        setTimeout(() => {
+            display.classList.remove('open');
+            dropdown.classList.remove('show');
+        }, 150);
+    });
+
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(sel, { childList: true, subtree: true, attributes: true });
+
+    // patch value setter，捕获 select.value = xxx 的编程赋值
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (desc && desc.set) {
+        Object.defineProperty(sel, 'value', {
+            get: desc.get,
+            set(v) { desc.set.call(this, v); sync(); },
+            configurable: true,
+        });
+    }
+}
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-select-dropdown.show').forEach(d => d.classList.remove('show'));
+    document.querySelectorAll('.custom-select.open').forEach(d => d.classList.remove('open'));
+});
+
+// 窗口/滚动变化时重新定位已打开的 dropdown
+function repositionOpenDropdowns() {
+    document.querySelectorAll('.custom-select.open').forEach(display => {
+        const wrapper = display.closest('.custom-select-wrapper');
+        if (!wrapper) return;
+        const sel = wrapper.nextElementSibling;
+        if (!sel || !sel.matches('select[data-customized]')) return;
+        const dropdown = display._dropdown;
+        if (dropdown && dropdown.classList.contains('show')) {
+            positionDropdown(display, dropdown);
+        }
+    });
+}
+window.addEventListener('resize', repositionOpenDropdowns);
+window.addEventListener('scroll', repositionOpenDropdowns, true);
+
 // ─────────────────── 初始化 ───────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
     initNavigation();
+    initCustomSelects();
 
     // 站点配置按钮
     document.getElementById('btn-add-provider').addEventListener('click', openProviderAddModal);
@@ -1190,6 +1327,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         const next = current === 'auto' ? 'dark' : current === 'dark' ? 'light' : 'auto';
         applyTheme(next);
     });
+
+    // 标题栏窗口控制
+    const btnMax = document.getElementById('btn-maximize');
+    async function toggleMaximize() {
+        const result = parseJson(await pywebview.api.toggle_maximize());
+        btnMax.textContent = result && result.maximized ? '❐' : '□';
+    }
+    document.getElementById('btn-minimize').addEventListener('click', () => pywebview.api.minimize());
+    btnMax.addEventListener('click', toggleMaximize);
+    document.getElementById('btn-close').addEventListener('click', () => pywebview.api.close());
+    document.querySelector('.title-bar').addEventListener('dblclick', toggleMaximize);
 
     loadCheckinAccounts();
 });
